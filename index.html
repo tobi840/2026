@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0b0f14;--paper:#f3f1ec;--blue:#0aa2d9;--orange:#ff6a2b;--moss:#2f6b4f;--grey:#8b9097;--r:18px;
+--wide:"Archivo",system-ui,sans-serif;--serif:"Instrument Serif",Georgia,serif;--ui:"Geist",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--ink);color:var(--paper);font:16px/1.55 var(--ui);overflow-x:clip}
+h1,h2,h3{font-family:var(--wide);font-stretch:125%;font-weight:900;line-height:.95;margin:0;letter-spacing:-.01em}
+.it{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:0}
+.band{padding:clamp(48px,7vw,120px) max(5vw,16px)}
+.wrap{max-width:1280px;margin:0 auto}
+.paper{background:var(--paper);color:var(--ink)}
+.muted{opacity:.7}
+a{color:inherit}
+button{font:inherit;color:inherit}
+img{max-width:100%;display:block}
+.note{font-size:13px;opacity:.6;margin-top:14px}
+@media (pointer:fine){body.bird,body.bird a,body.bird button{cursor:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+
+
+</head>
+<body>
+<script type="application/json" id="paket">{"v": 1, "runden": 1000000, "salz": "7i/vMbRgW5RMzgpoT7X5Ig==", "schloesser": ["WE0U8Vq9sEUyCJ0xtfI6MJ1YK8PI//CCgAWmtVM++wxtdaYtvC62owIRKBIrjBmj/OaBgu+MJccfhcVE", "bPN+5WhOcuamaExfw4COyChFvoo+SJgn8BsMu4FlQfRvGX1jveMSlrYVFzxFyR0/EllYCjUgGKZAl51MAkXn+YK/3p45X2bUvHb5oyElIZCNkie+z956p4ZQIEc="], "pakete": ["5c7b70a5dfd03b81f2c4729b.bin", "9901ef35ee4a6c2d3accf779.bin"]}</script>
+
+<style>
+#gate{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:24px;background:var(--ink);transition:opacity .8s,visibility .8s}
+#gate.off{opacity:0;visibility:hidden}
+#gate .topo{position:absolute;inset:0;width:100%;height:100%;opacity:.35}
+#gate form{position:relative;max-width:440px;width:100%}
+#gate h1{font-size:clamp(84px,18vw,180px)}
+#gate p{font-size:22px;margin:6px 0 24px}
+#gate input{width:100%;font:16px var(--ui);padding:16px 18px;border-radius:999px;border:1px solid #2b313a;background:#121821;color:var(--paper)}
+#gate button{margin-top:10px;width:100%;padding:16px;border-radius:999px;border:0;background:var(--orange);color:var(--ink);font-weight:600}
+#err{color:var(--orange);min-height:22px;font-size:14px;margin-top:6px}
+#gate button:disabled{opacity:.7}
+</style>
+<div id="gate">
+  <svg class="topo" id="gtopo" aria-hidden="true"></svg>
+  <form id="gf">
+    <h1>2026</h1>
+    <p class="it">Ein Jahr, in Höhenmetern gemessen.</p>
+    <label for="pw" class="muted" style="font-size:13px">Passwort</label>
+    <input id="pw" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Passwort">
+    <div id="err" role="alert"></div>
+    <button type="submit">Losfahren</button>
+  </form>
+</div>
+
+<script>
+/* Schloss: öffnet die verschlüsselte Fassung und startet danach die Seite.
+   Dieser Teil ist öffentlich lesbar. Hier steht nie ein Inhalt.
+   Ablauf und Format: siehe docs/verschluesselung.md */
+{
+const $=s=>document.querySelector(s);
+{const svg=$("#gtopo"),n=22,w=1400,h=900;let g="";for(let i=0;i<n;i++){const y=h*(i+1)/(n+1);let d=`M0,${y}`;for(let x=0;x<=w;x+=40)d+=` L${x},${(y+Math.sin(x/90+i*.7)*18+Math.cos(x/37+i)*6).toFixed(1)}`;g+=`<path d="${d}" fill="none" stroke="#0aa2d9" stroke-opacity=".5" stroke-width="1"/>`}svg.setAttribute("viewBox",`0 0 ${w} ${h}`);svg.setAttribute("preserveAspectRatio","none");svg.innerHTML=g}
+
+const P=JSON.parse($("#paket").textContent);
+const utf=new TextEncoder(),b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const falsch=()=>Object.assign(new Error("Passwort stimmt nicht."),{falsch:true});
+// Gleiche Regel wie normal() in tools/paket.py
+const normal=s=>s.normalize("NFKC").trim().toLowerCase().replace(/\s+/g," ");
+const aes=(roh)=>crypto.subtle.importKey("raw",roh,"AES-GCM",false,["decrypt"]);
+const auf=(key,name,b)=>crypto.subtle.decrypt({name:"AES-GCM",iv:b.subarray(0,12),additionalData:utf.encode("jr26/"+name)},key,b.subarray(12));
+async function hole(name){let f;for(let i=0;i<3;i++){try{const r=await fetch("p/"+name);if(r.ok)return new Uint8Array(await r.arrayBuffer());f=new Error("HTTP "+r.status)}catch(e){f=e}await new Promise(r=>setTimeout(r,600*(i+1)))}throw f}
+
+// Liefert je Ebene ein Paket {bilder,inhalt} und eine Funktion, die ein Bild als URL öffnet.
+async function oeffne(pw){
+ if(P.vorschau){const e=P.passwoerter.indexOf(pw)+1;if(!e)throw falsch();return P.pakete.slice(0,e).map(p=>({...p,url:async b=>b.url}))}
+ if(!window.crypto||!crypto.subtle)throw new Error("Dieser Browser kann die Seite nicht öffnen. Bitte einen aktuellen Browser nehmen.");
+ const basis=await crypto.subtle.importKey("raw",utf.encode(pw),"PBKDF2",false,["deriveKey"]);
+ const kek=await crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:b64(P.salz),iterations:P.runden},basis,{name:"AES-GCM",length:256},false,["decrypt"]);
+ let roh=null;for(const s of P.schloesser){try{roh=new Uint8Array(await auf(kek,"schloss",b64(s)));break}catch(e){}}
+ if(!roh)throw falsch();
+ return Promise.all(P.pakete.slice(0,roh.length/32).map(async(name,i)=>{
+  const key=await aes(roh.subarray(i*32,i*32+32));
+  const p=JSON.parse(new TextDecoder().decode(await auf(key,name,await hole(name))));
+  return {...p,url:async b=>URL.createObjectURL(new Blob([await auf(key,b.datei,await hole(b.datei))],{type:b.typ}))}}));
+}
+
+async function starte(pw,melde){
+ const pakete=await oeffne(pw),bilder={},urls={};
+ pakete.forEach(p=>Object.entries(p.bilder).forEach(([pfad,b])=>bilder[pfad]=()=>p.url(b)));
+ const bild=pfad=>urls[pfad]||(urls[pfad]=bilder[pfad]());
+ const sofort=pakete.flatMap(p=>Object.keys(p.bilder).filter(k=>!p.bilder[k].spaeter)),fertig={};let n=0;
+ await Promise.all(sofort.map(async pfad=>{try{fertig[pfad]=await bild(pfad)}catch(e){console.warn("Bild fehlt",e);fertig[pfad]="data:,"}melde(++n,sofort.length)}));
+ const [f,e]=pakete.map(p=>JSON.parse(p.inhalt.replace(/\{\{(asset|spaeter):([^}]+)\}\}/g,(_,art,pfad)=>art==="asset"?fertig[pfad]:pfad)));
+ // Alles, was die Seite über sich weiß. eng ist null, solange nur der Freundeskreis offen ist.
+ window.JR={ebene:pakete.length,daten:f.daten,eng:e?e.daten:null,bild};
+ const t=document.createElement("template");t.innerHTML=f.html;
+ const skripte=[...t.content.querySelectorAll("script")];skripte.forEach(s=>s.remove());
+ document.body.append(t.content);
+ for(const alt of skripte){const s=document.createElement("script");
+  if(alt.src)await new Promise(ok=>{s.onload=s.onerror=ok;s.src=alt.src;document.body.append(s)});
+  else{s.textContent=alt.textContent;document.body.append(s)}}
+}
+
+let laeuft=false;
+$("#gf").addEventListener("submit",async ev=>{ev.preventDefault();if(laeuft)return;laeuft=true;
+ const err=$("#err"),knopf=$("#gf button"),text=knopf.textContent;err.textContent="";knopf.disabled=true;knopf.textContent="Öffnet …";
+ try{await starte(normal($("#pw").value),(i,n)=>{knopf.textContent=`Lädt ${i} von ${n}`});
+  $("#pw").value="";$("#gate").classList.add("off");setTimeout(()=>$("#gate").remove(),900)}
+ catch(e){if(!e.falsch)console.error(e);err.textContent=e.falsch?e.message:"Das hat nicht geklappt. Bitte die Seite neu laden. ("+e.message+")";knopf.disabled=false;knopf.textContent=text;laeuft=false}});
+}
+</script>
+</body>
+</html>
