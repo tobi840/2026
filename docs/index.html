@@ -31,7 +31,7 @@ img{max-width:100%;display:block}
 
 </head>
 <body>
-<script type="application/json" id="paket">{"v": 1, "runden": 1000000, "salz": "QaJ7iCry1rXWfaDjgLQvcg==", "schloesser": ["gwgxWRpaDnKy+OorvGl+R0MHR80/Nga59Nw2FDgRuUndRnOp0kraD1/Vyi167UnoKzXFy63/ZgLgQId4", "yBRoRAT8UvktQnTCI71IpB3wn9oelDNZGINixDb5poedWXLZrtwql4/gJFZSh+3h3xVFwmcSViPXQtG6OOsrfmrWznvLHfTN8jfRVDd+d+LkwLuB7TvGWoZEjiw="], "pakete": ["cbd84d94ce18276e0821c1af.bin", "f85a377eb1957eb92ea91043.bin"]}</script>
+<script type="application/json" id="paket">{"v": 1, "runden": 1000000, "salz": "NKRQM7p6e6nz9jYY9onCnw==", "schloesser": ["hDPpZ/qBKWbPE/fLqz7pa8TiVNHgPIKo3RFZ+KEQhVMzsidGpmB4m1KIzZrZqfcmpTvHed90xStxMlDY", "DoHEy/X2woy2Bg1lYfgbTcDm2Wb4NBDnUckXx3boVWjvifpQRtedi2idr0R1pUGPhV8PxUzBEZYIMiUEw+dplSxlqnZj1fd7bvWDVeJkgnGp4iMrRZ0nCJ2+yX8="], "pakete": ["57c0e67b2974141f8966961f.bin", "47a5530853973af88d7f1963.bin"]}</script>
 
 <style>
 #gate{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:24px;background:var(--ink);transition:opacity .8s,visibility .8s}
@@ -90,7 +90,9 @@ async function oeffne(pw){
 
 async function starte(pw,melde){
  const pakete=await oeffne(pw),bilder={},urls={};
- pakete.forEach(p=>Object.entries(p.bilder).forEach(([pfad,b])=>bilder[pfad]=()=>p.url(b)));
+ // Handys laden die kleine Fassung, falls es eine gibt. Tablets und Laptops das Original.
+ const handy=Math.min(screen.width,screen.height)<=600;
+ pakete.forEach(p=>Object.entries(p.bilder).forEach(([pfad,b])=>bilder[pfad]=()=>p.url(handy&&b.klein||b)));
  const bild=pfad=>urls[pfad]||(urls[pfad]=bilder[pfad]());
  const sofort=pakete.flatMap(p=>Object.keys(p.bilder).filter(k=>!p.bilder[k].spaeter)),fertig={};let n=0;
  await Promise.all(sofort.map(async pfad=>{try{fertig[pfad]=await bild(pfad)}catch(e){console.warn("Bild fehlt",e);fertig[pfad]="data:,"}melde(++n,sofort.length)}));
